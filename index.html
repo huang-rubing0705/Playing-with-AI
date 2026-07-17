@@ -137,7 +137,7 @@ body {
 
 .sidebar-tagline {
   font-size: 13px; color: var(--text-mid);
-  line-height: 1.8; text-align: center;
+  line-height: 1.8; text-align: center; margin-top: 24px;
   margin-bottom: 32px;
 }
 
@@ -326,7 +326,7 @@ body {
   width: 100%;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.015);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -398,6 +398,84 @@ body {
 }
 
 .map-legend-dot.inactive {
+
+/* ===== 旅游双栏布局 ===== */
+.travel-layout {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.travel-map-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.travel-cities {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.travel-city-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.travel-city-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,215,0,0.15);
+}
+
+.travel-city-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.travel-city-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FFD700;
+  box-shadow: 0 0 8px rgba(255,215,0,0.4);
+  flex-shrink: 0;
+}
+
+.travel-city-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFD700;
+}
+
+.travel-city-sub {
+  font-size: 12px;
+  color: var(--text-mid);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.travel-city-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.travel-city-tags span {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(255,215,0,0.08);
+  color: rgba(255,215,0,0.5);
+}
+
   background: rgba(255,255,255,0.15);
 }
 
@@ -556,6 +634,8 @@ body {
   .nav a { white-space: nowrap; font-size: 12px; padding: 8px 12px; }
   .project-grid { grid-template-columns: 1fr; }
   .map-container svg { min-height: 300px; }
+  .travel-layout { flex-direction: column; }
+  .travel-cities { width: 100%; }
 }
 </style>
 </head>
@@ -571,22 +651,17 @@ body {
   <aside class="sidebar">
     <div class="sidebar-avatar"><img src="avatar.jpg" alt="黄汝冰"></div>
     <div class="sidebar-name">黄汝冰</div>
-    <div class="sidebar-title">AI · 代码 · 探索</div>
     <div class="sidebar-tagline">
       保持好奇，持续探索
     </div>
     <div class="sidebar-contact">
-      <a class="contact-item" href="#">
+      <a class="contact-item" href="https://github.com/huang-rubing0705" target="_blank">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-        GitHub
-      </a>
-      <a class="contact-item" href="#">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        Twitter / X
+        huang-rubing0705
       </a>
       <a class="contact-item" href="#">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
-        ru bing @ email
+        13175669951@qq.com
       </a>
     </div>
   </aside>
@@ -688,11 +763,53 @@ body {
         <div class="section-sub">已点亮 3 / 3 个城市</div>
       </div>
 
-      <div class="map-container">
-        <div id="china-map" style="width:100%; min-height:380px;"></div>
-        <div class="map-tooltip" id="mapTooltip">
-          <div class="city" id="tooltipCity"></div>
-          <div class="detail" id="tooltipDetail"></div>
+      <div class="travel-layout">
+        <div class="travel-map-wrap">
+          <div class="map-container">
+            <div id="china-map" style="width:100%; min-height:380px;"></div>
+            <div class="map-tooltip" id="mapTooltip">
+              <div class="city" id="tooltipCity"></div>
+              <div class="detail" id="tooltipDetail"></div>
+            </div>
+          </div>
+        </div>
+        <div class="travel-cities">
+          <div class="travel-city-card" onclick="openCityModal('湖州')">
+            <div class="travel-city-header">
+              <div class="travel-city-dot"></div>
+              <div class="travel-city-name">湖州</div>
+            </div>
+            <div class="travel-city-sub">浙江省 · 太湖南岸，鱼米之乡</div>
+            <div class="travel-city-tags">
+              <span>太湖</span>
+              <span>南浔古镇</span>
+              <span>莫干山</span>
+            </div>
+          </div>
+          <div class="travel-city-card" onclick="openCityModal('杭州')">
+            <div class="travel-city-header">
+              <div class="travel-city-dot"></div>
+              <div class="travel-city-name">杭州</div>
+            </div>
+            <div class="travel-city-sub">浙江省会 · 西湖美景，电商之都</div>
+            <div class="travel-city-tags">
+              <span>西湖</span>
+              <span>灵隐寺</span>
+              <span>阿里巴巴</span>
+            </div>
+          </div>
+          <div class="travel-city-card" onclick="openCityModal('温州')">
+            <div class="travel-city-header">
+              <div class="travel-city-dot"></div>
+              <div class="travel-city-name">温州</div>
+            </div>
+            <div class="travel-city-sub">浙江省 · 浙南沿海，家乡的味道</div>
+            <div class="travel-city-tags">
+              <span>雁荡山</span>
+              <span>楠溪江</span>
+              <span>瓯江</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -923,6 +1040,7 @@ async function loadChinaMap() {
       modalTags.innerHTML = data.tags.map(t => `<span>${t}</span>`).join('');
       modal.classList.add('open');
     }
+    window.openCityModal = openCityModal;
 
     function closeCityModal() {
       modal.classList.remove('open');
