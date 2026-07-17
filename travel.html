@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅游足迹 · 黄汝冰</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --text: #e8e8f0;
+  --text-dim: rgba(255,255,255,0.4);
+  --text-mid: rgba(255,255,255,0.65);
+  --border: rgba(255,255,255,0.06);
+  --card-bg: rgba(255,255,255,0.03);
+  --accent: rgba(120,160,255,0.3);
+  --sidebar-w: 320px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #000005;
+  color: var(--text);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== 星空背景 ===== */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.star-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150,180,255,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+/* 流星 */
+.meteor {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+}
+.meteor-head {
+  position: absolute; width: 3px; height: 3px;
+  background: #fff; border-radius: 50%;
+  box-shadow: 0 0 6px #aaf, 0 0 12px rgba(170,170,255,0.3);
+}
+.meteor-tail {
+  position: absolute; top: 1px; right: 2px; width: 120px; height: 1px;
+  background: linear-gradient(to left, rgba(200,210,255,0.9), rgba(200,210,255,0.3), transparent);
+  transform-origin: right center;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0,0); }
+  3% { opacity: 1; }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-500px,500px); }
+}
+
+/* 🧊 冰块 */
+.ice-cube {
+  position: fixed; font-size: 28px; z-index: 100;
+  pointer-events: none;
+  animation: floatIce 2.5s ease-out forwards;
+}
+@keyframes floatIce {
+  0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(0.5); }
+  30% { opacity:1; transform:translate(-20px,-60px) rotate(20deg) scale(1.2); }
+  100% { opacity:0; transform:translate(-60px,-200px) rotate(60deg) scale(0.3); }
+}
+
+/* ===== 布局 ===== */
+.layout {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== 左侧边栏 ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  border-right: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar-avatar {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; font-weight: 700; color: #fff;
+  margin-bottom: 20px;
+  box-shadow: 0 0 50px rgba(100,100,255,0.12);
+  user-select: none; letter-spacing: 1px;
+  overflow: hidden;
+}
+
+.sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sidebar-name {
+  font-size: 24px; font-weight: 700; letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.sidebar-title {
+  font-size: 13px; color: var(--text-dim);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.sidebar-tagline {
+  font-size: 13px; color: var(--text-mid);
+  line-height: 1.8; text-align: center; margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.sidebar-contact {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 200px;
+}
+
+.contact-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; transition: 0.3s;
+  padding: 6px 12px; border-radius: 8px;
+}
+
+.contact-item:hover {
+  color: var(--text); background: rgba(255,255,255,0.04);
+}
+
+.contact-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ===== 右侧主内容 ===== */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 48px 80px;
+  scroll-behavior: smooth;
+}
+
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* 导航 */
+.nav {
+  display: flex; gap: 4px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.nav a {
+  padding: 10px 18px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; letter-spacing: 1px;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.nav a:hover, .nav a.active {
+  color: var(--text);
+  border-bottom-color: rgba(255,255,255,0.3);
+}
+
+/* 板块标题 */
+.section {
+  margin-bottom: 48px;
+}
+
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.section-title {
+  font-size: 18px; font-weight: 600; letter-spacing: 2px;
+}
+
+.section-sub {
+  font-size: 12px; color: var(--text-dim); letter-spacing: 1px;
+  margin-left: auto;
+}
+
+/* 教育时间线 */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute; left: 7px; top: 8px; bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--border), transparent);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.timeline-item:last-child { padding-bottom: 0; }
+
+.timeline-dot {
+  position: absolute; left: -20px; top: 6px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(150,180,255,0.25);
+  border: 1px solid rgba(150,180,255,0.15);
+}
+
+.timeline-date {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 1px; margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 2px;
+}
+
+.timeline-desc {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6;
+}
+
+/* 项目卡片 */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  cursor: default;
+}
+
+.project-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.project-card h3 {
+  font-size: 15px; font-weight: 600; margin-bottom: 6px;
+}
+
+.project-card p {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6; margin-bottom: 12px;
+}
+
+.project-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+
+.project-tags span {
+  font-size: 11px; padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-dim);
+}
+
+.empty-state .empty-icon {
+  font-size: 36px; margin-bottom: 12px; opacity: 0.4;
+}
+
+.empty-state p {
+  font-size: 14px; line-height: 1.6;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+  .modal-content { max-width: 95%; }
+  .modal-info { padding: 18px 20px 22px; }
+  .modal-info h2 { font-size: 19px; }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%; min-width: unset; height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px;
+  }
+  .layout { flex-direction: column; height: auto; overflow: auto; }
+  .main { padding: 28px 20px 60px; overflow: visible; }
+  .nav { gap: 0; overflow-x: auto; margin-bottom: 32px; }
+  .nav a { white-space: nowrap; font-size: 12px; padding: 8px 12px; }
+  .project-grid { grid-template-columns: 1fr; }
+  .map-container svg { min-height: 300px; }
+}
+@media (max-width: 480px) {}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.gallery-item {
+  position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+  aspect-ratio: 4/3; border: 1px solid var(--border);
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.gallery-item:hover {
+  transform: scale(1.02);
+  border-color: rgba(255,215,0,0.2);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.gallery-item img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.5s ease;
+}
+.gallery-item:hover img { transform: scale(1.1); }
+.gallery-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
+  display: flex; align-items: flex-end; padding: 16px;
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.gallery-item:hover .gallery-overlay { opacity: 1; }
+.gallery-overlay span { font-size: 13px; color: #fff; letter-spacing: 1px; font-weight: 500; }
+
+@media (max-width: 640px) {
+  .travel-layout { flex-direction: column; }
+  .travel-cities { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="layout">
+<!-- 左侧 1/3 -->
+  <aside class="sidebar">
+    <div class="sidebar-avatar"><img src="avatar.jpg" alt="黄汝冰"></div>
+    <div class="sidebar-name">黄汝冰</div>
+    <div class="sidebar-tagline">
+      保持好奇，持续探索
+    </div>
+    <div class="sidebar-contact">
+      <a class="contact-item" href="https://github.com/huang-rubing0705" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        huang-rubing0705
+      </a>
+      <a class="contact-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
+        13175669951@qq.com
+      </a>
+    </div>
+  </aside>
+
+  
+  <!-- 右侧主体 -->
+  <main class="main">
+
+    <nav class="nav">
+      <a href="index.html">求学生涯</a>
+      <a href="index.html#intern">实习经历</a>
+      <a href="index.html#projects">项目</a>
+      <a href="travel.html" class="active">旅游足迹</a>
+      <a href="index.html#skills">技能</a>
+    </nav>
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄汝冰 · 个人主页</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --text: #e8e8f0;
+  --text-dim: rgba(255,255,255,0.4);
+  --text-mid: rgba(255,255,255,0.65);
+  --border: rgba(255,255,255,0.06);
+  --card-bg: rgba(255,255,255,0.03);
+  --accent: rgba(120,160,255,0.3);
+  --sidebar-w: 320px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #000005;
+  color: var(--text);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== 星空背景 ===== */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.star-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150,180,255,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+/* 流星 */
+.meteor {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+}
+.meteor-head {
+  position: absolute; width: 3px; height: 3px;
+  background: #fff; border-radius: 50%;
+  box-shadow: 0 0 6px #aaf, 0 0 12px rgba(170,170,255,0.3);
+}
+.meteor-tail {
+  position: absolute; top: 1px; right: 2px; width: 120px; height: 1px;
+  background: linear-gradient(to left, rgba(200,210,255,0.9), rgba(200,210,255,0.3), transparent);
+  transform-origin: right center;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0,0); }
+  3% { opacity: 1; }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-500px,500px); }
+}
+
+/* 🧊 冰块 */
+.ice-cube {
+  position: fixed; font-size: 28px; z-index: 100;
+  pointer-events: none;
+  animation: floatIce 2.5s ease-out forwards;
+}
+@keyframes floatIce {
+  0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(0.5); }
+  30% { opacity:1; transform:translate(-20px,-60px) rotate(20deg) scale(1.2); }
+  100% { opacity:0; transform:translate(-60px,-200px) rotate(60deg) scale(0.3); }
+}
+
+/* ===== 布局 ===== */
+.layout {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== 左侧边栏 ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  border-right: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar-avatar {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; font-weight: 700; color: #fff;
+  margin-bottom: 20px;
+  box-shadow: 0 0 50px rgba(100,100,255,0.12);
+  user-select: none; letter-spacing: 1px;
+  overflow: hidden;
+}
+
+.sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sidebar-name {
+  font-size: 24px; font-weight: 700; letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.sidebar-title {
+  font-size: 13px; color: var(--text-dim);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.sidebar-tagline {
+  font-size: 13px; color: var(--text-mid);
+  line-height: 1.8; text-align: center; margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.sidebar-contact {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 200px;
+}
+
+.contact-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; transition: 0.3s;
+  padding: 6px 12px; border-radius: 8px;
+}
+
+.contact-item:hover {
+  color: var(--text); background: rgba(255,255,255,0.04);
+}
+
+.contact-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ===== 右侧主内容 ===== */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 48px 80px;
+  scroll-behavior: smooth;
+}
+
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* 导航 */
+.nav {
+  display: flex; gap: 4px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.nav a {
+  padding: 10px 18px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; letter-spacing: 1px;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.nav a:hover, .nav a.active {
+  color: var(--text);
+  border-bottom-color: rgba(255,255,255,0.3);
+}
+
+/* 板块标题 */
+.section {
+  margin-bottom: 48px;
+}
+
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.section-title {
+  font-size: 18px; font-weight: 600; letter-spacing: 2px;
+}
+
+.section-sub {
+  font-size: 12px; color: var(--text-dim); letter-spacing: 1px;
+  margin-left: auto;
+}
+
+/* 教育时间线 */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute; left: 7px; top: 8px; bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--border), transparent);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.timeline-item:last-child { padding-bottom: 0; }
+
+.timeline-dot {
+  position: absolute; left: -20px; top: 6px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(150,180,255,0.25);
+  border: 1px solid rgba(150,180,255,0.15);
+}
+
+.timeline-date {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 1px; margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 2px;
+}
+
+.timeline-desc {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6;
+}
+
+/* 项目卡片 */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  cursor: default;
+}
+
+.project-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.project-card h3 {
+  font-size: 15px; font-weight: 600; margin-bottom: 6px;
+}
+
+.project-card p {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6; margin-bottom: 12px;
+}
+
+.project-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+
+.project-tags span {
+  font-size: 11px; padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-dim);
+}
+
+.empty-state .empty-icon {
+  font-size: 36px; margin-bottom: 12px; opacity: 0.4;
+}
+
+.empty-state p {
+  font-size: 14px; line-height: 1.6;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+  .modal-content { max-width: 95%; }
+  .modal-info { padding: 18px 20px 22px; }
+  .modal-info h2 { font-size: 19px; }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%; min-width: unset; height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px;
+  }
+  .layout { flex-direction: column; height: auto; overflow: auto; }
+  .main { padding: 28px 20px 60px; overflow: visible; }
+  .nav { gap: 0; overflow-x: auto; margin-bottom: 32px; }
+  .nav a { white-space: nowrap; font-size: 12px; padding: 8px 12px; }
+  .project-grid { grid-template-columns: 1fr; }
+  .map-container svg { min-height: 300px; }
+}
+@media (max-width: 480px) {}
+</style>
+</head>
+<body>
+
+<!-- 星空 -->
+<div class="stars" id="stars"></div>
+
+<!-- 布局 -->
+<div class="layout">
+
+  <!-- 左侧 1/3 -->
+  <aside class="sidebar">
+    <div class="sidebar-avatar"><img src="avatar.jpg" alt="黄汝冰"></div>
+    <div class="sidebar-name">黄汝冰</div>
+    <div class="sidebar-tagline">
+      保持好奇，持续探索
+    </div>
+    <div class="sidebar-contact">
+      <a class="contact-item" href="https://github.com/huang-rubing0705" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        huang-rubing0705
+      </a>
+      <a class="contact-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
+        13175669951@qq.com
+      </a>
+    </div>
+  </aside>
+
+  <!-- 右侧主体 -->
+  <main class="main">
+
+    <!-- 导航 -->
+    <nav class="nav">
+      <a href="#edu" class="active">求学生涯</a>
+      <a href="#intern">实习经历</a>
+      <a href="#projects">项目</a>
+      <a href="travel.html">旅游足迹</a>
+      <a href="#skills">技能</a>
+    </nav>
+
+    <!-- ===== 求学生涯 ===== -->
+    <section class="section" id="edu">
+      <div class="section-header">
+        <div class="section-icon">🎓</div>
+        <div class="section-title">求学生涯</div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2024 — 至今</div>
+          <div class="timeline-title">浙江工商大学 · 电子商务（跨境电商与商务智能创新班）</div>
+          <div class="timeline-desc">跨境电商与商务智能创新班，学习电商运营、数据分析与人工智能应用。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2021 — 2024</div>
+          <div class="timeline-title">温州市第二十二中学</div>
+          <div class="timeline-desc">高中阶段。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2018 — 2021</div>
+          <div class="timeline-title">温州市第十九中学</div>
+          <div class="timeline-desc">初中阶段。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 实习经历 ===== -->
+    <section class="section" id="intern">
+      <div class="section-header">
+        <div class="section-icon">💼</div>
+        <div class="section-title">实习经历</div>
+      </div>
+      <div class="empty-state">
+        <div class="empty-icon">🔮</div>
+        <p>目前还没有实习经历<br>正在努力充实自己，机会在路上 🚀</p>
+      </div>
+    </section>
+
+    <!-- ===== 项目 ===== -->
+    <section class="section" id="projects">
+      <div class="section-header">
+        <div class="section-icon">🛠️</div>
+        <div class="section-title">项目</div>
+      </div>
+      <div class="project-grid">
+        <div class="project-card">
+          <h3>AI 聊天助手</h3>
+          <p>基于 Claude API 构建的智能对话应用，支持上下文记忆和 Markdown 渲染。</p>
+          <div class="project-tags">
+            <span>Python</span>
+            <span>FastAPI</span>
+            <span>Claude API</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <h3>个人博客系统</h3>
+          <p>使用 Next.js 搭建的个人博客，支持 Markdown 写作，自动生成目录。</p>
+          <div class="project-tags">
+            <span>Next.js</span>
+            <span>TypeScript</span>
+            <span>Tailwind</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <h3>RAG 知识库</h3>
+          <p>基于 LangChain 的本地知识库问答系统，支持 PDF 文档检索。</p>
+          <div class="project-tags">
+            <span>LangChain</span>
+            <span>Ollama</span>
+            <span>ChromaDB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+      <!-- ===== 城市相册 ===== -->
+      <section class="section">
+        <div class="section-header">
+          <div class="section-icon">📸</div>
+          <div class="section-title">城市相册</div>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openCityModal('杭州')">
+            <img src="https://picsum.photos/seed/hz1/400/300" alt="杭州">
+            <div class="gallery-overlay"><span>杭州 · 西湖</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('杭州')">
+            <img src="https://picsum.photos/seed/hz2/400/300" alt="杭州">
+            <div class="gallery-overlay"><span>杭州 · 灵隐寺</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('杭州')">
+            <img src="https://picsum.photos/seed/hz3/400/300" alt="杭州">
+            <div class="gallery-overlay"><span>杭州 · 城市夜景</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('湖州')">
+            <img src="https://picsum.photos/seed/huzhou/400/300" alt="湖州">
+            <div class="gallery-overlay"><span>湖州 · 南浔古镇</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('湖州')">
+            <img src="https://picsum.photos/seed/huzhou2/400/300" alt="湖州">
+            <div class="gallery-overlay"><span>湖州 · 莫干山</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('温州')">
+            <img src="https://picsum.photos/seed/wenzhou/400/300" alt="温州">
+            <div class="gallery-overlay"><span>温州 · 雁荡山</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('温州')">
+            <img src="https://picsum.photos/seed/wenzhou2/400/300" alt="温州">
+            <div class="gallery-overlay"><span>温州 · 楠溪江</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('温州')">
+            <img src="https://picsum.photos/seed/wenzhou3/400/300" alt="温州">
+            <div class="gallery-overlay"><span>温州 · 瓯江</span></div>
+          </div>
+          <div class="gallery-item" onclick="openCityModal('湖州')">
+            <img src="https://picsum.photos/seed/huzhou3/400/300" alt="湖州">
+            <div class="gallery-overlay"><span>湖州 · 太湖</span></div>
+          </div>
+        </div>
+      </section>
+  </main>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+// ===== 星空 =====
+(function(){
+  const container = document.getElementById('stars');
+  if (!container) return;
+  for (let i = 0; i < 350; i++) {
+    const size = 0.5 + Math.random() * 2.5;
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.opacity = 0.15 + Math.random() * 0.85;
+    const dur = 2 + Math.random() * 5;
+    const delay = Math.random() * 6;
+    star.style.animation = 'twinkleS ' + dur + 's ease-in-out infinite alternate';
+    star.style.animationDelay = delay + 's';
+    container.appendChild(star);
+    if (size > 1.8) {
+      const glow = document.createElement('div');
+      glow.className = 'star-glow';
+      const gs = size * 10;
+      glow.style.width = gs + 'px';
+      glow.style.height = gs + 'px';
+      glow.style.left = 'calc(' + star.style.left + ' - ' + (gs/2) + 'px)';
+      glow.style.top = 'calc(' + star.style.top + ' - ' + (gs/2) + 'px)';
+      container.appendChild(glow);
+    }
+  }
+  const ss = document.createElement('style');
+  ss.textContent = '@keyframes twinkleS { 0% { opacity: 0.15; transform: scale(0.8); } 100% { opacity: 0.9; transform: scale(1.2); } }';
+  document.head.appendChild(ss);
+})();
+
+// ===== 流星 =====
+function meteor() {
+  const m = document.createElement('div'); m.className = 'meteor';
+  m.style.left = (60 + Math.random() * 35) + '%';
+  m.style.top = (5 + Math.random() * 25) + '%';
+  const head = document.createElement('div'); head.className = 'meteor-head';
+  const tail = document.createElement('div'); tail.className = 'meteor-tail';
+  tail.style.transform = 'rotate(' + (-35 + Math.random()*10) + 'deg) translateX(-50%)';
+  m.append(head, tail); document.body.appendChild(m);
+  const dur = 1 + Math.random() * 1.2;
+  m.style.animation = 'shoot ' + dur + 's ease-out forwards';
+  setTimeout(function(){ m.remove(); }, 2200);
+}
+setInterval(meteor, 3000 + Math.random() * 6000);
+setTimeout(meteor, 500);
+
+// ===== 🧊 点击 =====
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.nav') || e.target.closest('.sidebar-contact') || e.target.closest('.city-modal') || e.target.closest('.travel-city-card') || e.target.closest('.gallery-item')) return;
+  const ice = document.createElement('div');
+  ice.className = 'ice-cube'; ice.textContent = '🧊';
+  ice.style.left = (e.clientX - 14) + 'px';
+  ice.style.top = (e.clientY - 14) + 'px';
+  document.body.appendChild(ice);
+  setTimeout(function(){ ice.remove(); }, 2600);
+});
+
+// D3 中国地图
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄汝冰 · 个人主页</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --text: #e8e8f0;
+  --text-dim: rgba(255,255,255,0.4);
+  --text-mid: rgba(255,255,255,0.65);
+  --border: rgba(255,255,255,0.06);
+  --card-bg: rgba(255,255,255,0.03);
+  --accent: rgba(120,160,255,0.3);
+  --sidebar-w: 320px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #000005;
+  color: var(--text);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== 星空背景 ===== */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.star-glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150,180,255,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+/* 流星 */
+.meteor {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+}
+.meteor-head {
+  position: absolute; width: 3px; height: 3px;
+  background: #fff; border-radius: 50%;
+  box-shadow: 0 0 6px #aaf, 0 0 12px rgba(170,170,255,0.3);
+}
+.meteor-tail {
+  position: absolute; top: 1px; right: 2px; width: 120px; height: 1px;
+  background: linear-gradient(to left, rgba(200,210,255,0.9), rgba(200,210,255,0.3), transparent);
+  transform-origin: right center;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0,0); }
+  3% { opacity: 1; }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-500px,500px); }
+}
+
+/* 🧊 冰块 */
+.ice-cube {
+  position: fixed; font-size: 28px; z-index: 100;
+  pointer-events: none;
+  animation: floatIce 2.5s ease-out forwards;
+}
+@keyframes floatIce {
+  0% { opacity:1; transform:translate(0,0) rotate(0deg) scale(0.5); }
+  30% { opacity:1; transform:translate(-20px,-60px) rotate(20deg) scale(1.2); }
+  100% { opacity:0; transform:translate(-60px,-200px) rotate(60deg) scale(0.3); }
+}
+
+/* ===== 布局 ===== */
+.layout {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== 左侧边栏 ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  border-right: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar-avatar {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; font-weight: 700; color: #fff;
+  margin-bottom: 20px;
+  box-shadow: 0 0 50px rgba(100,100,255,0.12);
+  user-select: none; letter-spacing: 1px;
+  overflow: hidden;
+}
+
+.sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sidebar-name {
+  font-size: 24px; font-weight: 700; letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.sidebar-title {
+  font-size: 13px; color: var(--text-dim);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.sidebar-tagline {
+  font-size: 13px; color: var(--text-mid);
+  line-height: 1.8; text-align: center; margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.sidebar-contact {
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 200px;
+}
+
+.contact-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; transition: 0.3s;
+  padding: 6px 12px; border-radius: 8px;
+}
+
+.contact-item:hover {
+  color: var(--text); background: rgba(255,255,255,0.04);
+}
+
+.contact-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ===== 右侧主内容 ===== */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 48px 80px;
+  scroll-behavior: smooth;
+}
+
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* 导航 */
+.nav {
+  display: flex; gap: 4px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.nav a {
+  padding: 10px 18px;
+  font-size: 13px; color: var(--text-dim);
+  text-decoration: none; letter-spacing: 1px;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.nav a:hover, .nav a.active {
+  color: var(--text);
+  border-bottom-color: rgba(255,255,255,0.3);
+}
+
+/* 板块标题 */
+.section {
+  margin-bottom: 48px;
+}
+
+.section-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.section-title {
+  font-size: 18px; font-weight: 600; letter-spacing: 2px;
+}
+
+.section-sub {
+  font-size: 12px; color: var(--text-dim); letter-spacing: 1px;
+  margin-left: auto;
+}
+
+/* 教育时间线 */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute; left: 7px; top: 8px; bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--border), transparent);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.timeline-item:last-child { padding-bottom: 0; }
+
+.timeline-dot {
+  position: absolute; left: -20px; top: 6px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(150,180,255,0.25);
+  border: 1px solid rgba(150,180,255,0.15);
+}
+
+.timeline-date {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 1px; margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 15px; font-weight: 600; margin-bottom: 2px;
+}
+
+.timeline-desc {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6;
+}
+
+/* 项目卡片 */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  cursor: default;
+}
+
+.project-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.project-card h3 {
+  font-size: 15px; font-weight: 600; margin-bottom: 6px;
+}
+
+.project-card p {
+  font-size: 13px; color: var(--text-mid); line-height: 1.6; margin-bottom: 12px;
+}
+
+.project-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+
+.project-tags span {
+  font-size: 11px; padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-dim);
+}
+
+.empty-state .empty-icon {
+  font-size: 36px; margin-bottom: 12px; opacity: 0.4;
+}
+
+.empty-state p {
+  font-size: 14px; line-height: 1.6;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+  .modal-content { max-width: 95%; }
+  .modal-info { padding: 18px 20px 22px; }
+  .modal-info h2 { font-size: 19px; }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%; min-width: unset; height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px;
+  }
+  .layout { flex-direction: column; height: auto; overflow: auto; }
+  .main { padding: 28px 20px 60px; overflow: visible; }
+  .nav { gap: 0; overflow-x: auto; margin-bottom: 32px; }
+  .nav a { white-space: nowrap; font-size: 12px; padding: 8px 12px; }
+  .project-grid { grid-template-columns: 1fr; }
+  .map-container svg { min-height: 300px; }
+}
+@media (max-width: 480px) {}
+</style>
+</head>
+<body>
+
+<!-- 星空 -->
+<div class="stars" id="stars"></div>
+
+<!-- 布局 -->
+<div class="layout">
+
+  <!-- 左侧 1/3 -->
+  <aside class="sidebar">
+    <div class="sidebar-avatar"><img src="avatar.jpg" alt="黄汝冰"></div>
+    <div class="sidebar-name">黄汝冰</div>
+    <div class="sidebar-tagline">
+      保持好奇，持续探索
+    </div>
+    <div class="sidebar-contact">
+      <a class="contact-item" href="https://github.com/huang-rubing0705" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        huang-rubing0705
+      </a>
+      <a class="contact-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13 2 4"/></svg>
+        13175669951@qq.com
+      </a>
+    </div>
+  </aside>
+
+  <!-- 右侧主体 -->
+  <main class="main">
+
+    <!-- 导航 -->
+    <nav class="nav">
+      <a href="#edu" class="active">求学生涯</a>
+      <a href="#intern">实习经历</a>
+      <a href="#projects">项目</a>
+      <a href="travel.html">旅游足迹</a>
+      <a href="#skills">技能</a>
+    </nav>
+
+    <!-- ===== 求学生涯 ===== -->
+    <section class="section" id="edu">
+      <div class="section-header">
+        <div class="section-icon">🎓</div>
+        <div class="section-title">求学生涯</div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2024 — 至今</div>
+          <div class="timeline-title">浙江工商大学 · 电子商务（跨境电商与商务智能创新班）</div>
+          <div class="timeline-desc">跨境电商与商务智能创新班，学习电商运营、数据分析与人工智能应用。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2021 — 2024</div>
+          <div class="timeline-title">温州市第二十二中学</div>
+          <div class="timeline-desc">高中阶段。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">2018 — 2021</div>
+          <div class="timeline-title">温州市第十九中学</div>
+          <div class="timeline-desc">初中阶段。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 实习经历 ===== -->
+    <section class="section" id="intern">
+      <div class="section-header">
+        <div class="section-icon">💼</div>
+        <div class="section-title">实习经历</div>
+      </div>
+      <div class="empty-state">
+        <div class="empty-icon">🔮</div>
+        <p>目前还没有实习经历<br>正在努力充实自己，机会在路上 🚀</p>
+      </div>
+    </section>
+
+    <!-- ===== 项目 ===== -->
+    <section class="section" id="projects">
+      <div class="section-header">
+        <div class="section-icon">🛠️</div>
+        <div class="section-title">项目</div>
+      </div>
+      <div class="project-grid">
+        <div class="project-card">
+          <h3>AI 聊天助手</h3>
+          <p>基于 Claude API 构建的智能对话应用，支持上下文记忆和 Markdown 渲染。</p>
+          <div class="project-tags">
+            <span>Python</span>
+            <span>FastAPI</span>
+            <span>Claude API</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <h3>个人博客系统</h3>
+          <p>使用 Next.js 搭建的个人博客，支持 Markdown 写作，自动生成目录。</p>
+          <div class="project-tags">
+            <span>Next.js</span>
+            <span>TypeScript</span>
+            <span>Tailwind</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <h3>RAG 知识库</h3>
+          <p>基于 LangChain 的本地知识库问答系统，支持 PDF 文档检索。</p>
+          <div class="project-tags">
+            <span>LangChain</span>
+            <span>Ollama</span>
+            <span>ChromaDB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 技能 ===== -->
+    <section class="section" id="skills">
+      <div class="section-header">
+        <div class="section-icon">⚡</div>
+        <div class="section-title">技能</div>
+      </div>
+      <div class="project-grid" style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));">
+        <div class="project-card" style="text-align:center; padding:16px;">
+          <div style="font-size:24px; margin-bottom:4px;">🐍</div>
+          <h3 style="font-size:13px;">Python</h3>
+        </div>
+        <div class="project-card" style="text-align:center; padding:16px;">
+          <div style="font-size:24px; margin-bottom:4px;">📜</div>
+          <h3 style="font-size:13px;">JavaScript</h3>
+        </div>
+        <div class="project-card" style="text-align:center; padding:16px;">
+          <div style="font-size:24px; margin-bottom:4px;">🧠</div>
+          <h3 style="font-size:13px;">AI / ML</h3>
+        </div>
+        <div class="project-card" style="text-align:center; padding:16px;">
+          <div style="font-size:24px; margin-bottom:4px;">🌐</div>
+          <h3 style="font-size:13px;">Web 开发</h3>
+        </div>
+        <div class="project-card" style="text-align:center; padding:16px;">
+          <div style="font-size:24px; margin-bottom:4px;">💬</div>
+          <h3 style="font-size:13px;">Prompt Engineering</h3>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ===== 星空 =====
+const container = document.getElementById('stars');
+for (let i = 0; i < 350; i++) {
+  const size = 0.5 + Math.random() * 2.5;
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.width = size + 'px';
+  star.style.height = size + 'px';
+  star.style.left = Math.random() * 100 + '%';
+  star.style.top = Math.random() * 100 + '%';
+  star.style.opacity = 0.15 + Math.random() * 0.85;
+  const dur = 2 + Math.random() * 5;
+  const delay = Math.random() * 6;
+  star.style.animation = `twinkleS ${dur}s ease-in-out infinite alternate`;
+  star.style.animationDelay = delay + 's';
+  container.appendChild(star);
+
+  if (size > 1.8) {
+    const glow = document.createElement('div');
+    glow.className = 'star-glow';
+    const gs = size * 10;
+    glow.style.width = gs + 'px';
+    glow.style.height = gs + 'px';
+    glow.style.left = `calc(${star.style.left} - ${gs/2}px)`;
+    glow.style.top = `calc(${star.style.top} - ${gs/2}px)`;
+    container.appendChild(glow);
+  }
+}
+
+const ss = document.createElement('style');
+ss.textContent = `@keyframes twinkleS {
+  0% { opacity: 0.15; transform: scale(0.8); }
+  100% { opacity: 0.9; transform: scale(1.2); }
+}`;
+document.head.appendChild(ss);
+
+// ===== 流星 =====
+function meteor() {
+  const m = document.createElement('div'); m.className = 'meteor';
+  m.style.left = (60 + Math.random() * 35) + '%';
+  m.style.top = (5 + Math.random() * 25) + '%';
+  const head = document.createElement('div'); head.className = 'meteor-head';
+  const tail = document.createElement('div'); tail.className = 'meteor-tail';
+  tail.style.transform = `rotate(${-35 + Math.random()*10}deg) translateX(-50%)`;
+  m.append(head, tail); document.body.appendChild(m);
+  const dur = 1 + Math.random() * 1.2;
+  m.style.animation = `shoot ${dur}s ease-out forwards`;
+  setTimeout(() => m.remove(), 2200);
+}
+setInterval(meteor, 3000 + Math.random() * 6000);
+setTimeout(meteor, 500);
+
+// ===== 🧊 点击 =====
+document.addEventListener('click', e => {
+  const ice = document.createElement('div');
+  ice.className = 'ice-cube'; ice.textContent = '🧊';
+  ice.style.left = (e.clientX - 14) + 'px';
+  ice.style.top = (e.clientY - 14) + 'px';
+  document.body.appendChild(ice);
+  setTimeout(() => ice.remove(), 2600);
+});
+
+
+
+// 防抖 resize
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const c = document.getElementById('china-map');
+    if (c && c.querySelector('svg')) {
+      d3.select('#china-map').select('svg').remove();
+      loadChinaMap();
+    }
+  }, 400);
+});
+
+// 初次加载
+loadChinaMap();
+
+// 弹窗 ESC 关闭
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const m = document.getElementById('cityModal');
+    if (m) m.classList.remove('open');
+  }
+});
+</script>
+
+</body>
+</html>
