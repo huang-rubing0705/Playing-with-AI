@@ -859,7 +859,7 @@ async function loadChinaMap() {
   const geoPath = d3.geoPath().projection(projection);
 
   try {
-    const data = await d3.json('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+    const data = await d3.json('https://cdn.jsdelivr.net/npm/echarts/map/json/china.json');
 
     svg.selectAll('.province')
       .data(data.features)
